@@ -1,117 +1,204 @@
 # ConnectAI
 
-Plataforma Full Stack de comunicação em tempo real com recursos de Inteligência Artificial.
+![CI](https://github.com/dinhomendonca-spa/connect-ai/actions/workflows/ci.yml/badge.svg?branch=fix%2Fconnectai-quality)
+![Next.js](https://img.shields.io/badge/Next.js-16-black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)
+![Tests](https://img.shields.io/badge/tests-30%20passing-brightgreen)
+![WebRTC](https://img.shields.io/badge/WebRTC-P2P-orange)
 
-> 🚧 Projeto em desenvolvimento.
+Plataforma de comunicacao e colaboracao digital que integra
+videoconferencias, interacao social, inteligencia artificial
+e ferramentas de producao audiovisual.
 
-O **ConnectAI** está sendo desenvolvido como um projeto de estudo e portfólio, com foco em tecnologias utilizadas no mercado de desenvolvimento Full Stack.
+Projeto autoral full-stack desenvolvido por Jadson Freire de Mendonca.
 
-A proposta é construir uma plataforma onde usuários possam criar contas, participar de salas, trocar mensagens em tempo real, realizar chamadas de vídeo e utilizar recursos de Inteligência Artificial.
+## Funcionalidades implementadas
 
----
+- Autenticacao com Supabase Auth.
+- Salas de reuniao com comunicacao WebRTC.
+- Sinalizacao em tempo real com Socket.IO.
+- Controle de camera e microfone.
+- Compartilhamento de tela.
+- Chat durante reunioes.
+- Gravacao de reunioes em WebM.
+- Transcricao e legendas em tempo real.
+- Traducao de legendas.
+- Geracao de relatorios de reuniao com IA.
+- Perfis de usuarios e interacao social.
+- Studio de edicao de videos.
+- Processamento audiovisual com FFmpeg WebAssembly.
+- Exportacao de videos em MP4.
+- Armazenamento local de midia com IndexedDB.
+- Interface responsiva.
 
-## 🎯 Objetivo do projeto
+## Stack tecnologica
 
-O projeto tem como objetivo praticar a construção de uma aplicação moderna desde o início, passando por frontend, backend, banco de dados, comunicação em tempo real, infraestrutura e deploy.
+| Camada | Tecnologias |
+| --- | --- |
+| Frontend | Next.js 16, React, TypeScript, Tailwind CSS |
+| Backend | Node.js, servidor HTTP customizado |
+| Tempo real | Socket.IO, WebSocket |
+| Comunicacao audiovisual | WebRTC, MediaRecorder |
+| Banco de dados | PostgreSQL, Supabase |
+| Autenticacao | Supabase Auth |
+| Inteligencia artificial | Groq, AssemblyAI |
+| Processamento de video | FFmpeg WebAssembly |
+| Armazenamento local | IndexedDB |
+| Qualidade | ESLint, TypeScript, Node Test Runner |
+| Integracao continua | GitHub Actions |
 
-A aplicação será evoluída gradualmente, adicionando novas funcionalidades conforme cada tecnologia é estudada.
+## Arquitetura
 
----
+```mermaid
+flowchart TD
+    A[Navegador - Next.js e React]
+    B[Servidor Node.js]
+    C[Socket.IO]
+    D[Supabase Auth e PostgreSQL]
+    E[Groq]
+    F[AssemblyAI]
+    G[FFmpeg WebAssembly]
+    H[IndexedDB]
+    I[Outro participante]
 
-## ✅ Funcionalidades atuais
+    A --> B
+    A --> D
+    A --> G
+    A --> H
+    B --> C
+    B --> D
+    B --> E
+    B --> F
+    A -->|WebRTC P2P| I
+    C -->|Sinalizacao| I
+```
 
-Atualmente o projeto possui:
+O servidor Node.js concentra a sinalizacao, a coordenacao
+das salas e as integracoes externas.
 
-- Página de login;
-- Página de cadastro;
-- Navegação entre as páginas;
-- Componentes React reutilizáveis;
-- Controle de formulários com estado;
-- Validação de campos;
-- Validação de formato de e-mail;
-- Validação de confirmação de senha;
-- Mensagens de erro específicas para cada campo;
-- Interface responsiva utilizando Tailwind CSS.
+O processamento de videos ocorre no navegador, reduzindo
+a necessidade de infraestrutura dedicada para edicao.
 
----
+## Seguranca
 
-## 🛠️ Tecnologias utilizadas atualmente
+Melhorias implementadas na branch fix/connectai-quality:
 
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
-- ESLint
-- Git
-- GitHub
+- Atualizacao de dependencias.
+- Validacao de identidade na conexao Socket.IO.
+- Validacao de identificadores de salas.
+- Isolamento da sinalizacao entre participantes.
+- Verificacao da identidade do anfitriao.
+- Validacao de payloads.
+- Limites de tamanho de mensagens.
+- Rate limiting por conexao e tipo de evento.
+- Middleware de seguranca modularizado.
+- Remocao de logs com conteudo de transcricoes.
 
----
+## Evidencias de qualidade
 
-## 🗺️ Roadmap
+| Indicador | Antes | Depois |
+| --- | ---: | ---: |
+| Vulnerabilidades npm | 19 | 0 |
+| Erros ESLint | 8 | 0 |
+| Avisos ESLint | 11 | 0 |
+| Testes unitarios implementados | 0 | 20 |
+| Testes de integracao implementados | 0 | 10 |
 
-O projeto será expandido com as seguintes tecnologias e funcionalidades:
+Os resultados representam as verificacoes realizadas
+na branch de melhoria.
 
-### Frontend
+[Consultar execucao aprovada do GitHub Actions](https://github.com/dinhomendonca-spa/connect-ai/actions/runs/48208946788)
 
-- Dashboard do usuário;
-- Perfil;
-- Salas de reunião;
-- Chat;
-- Interface de videochamada;
-- Histórico de reuniões.
+## Testes automatizados
 
-### Backend
+O projeto utiliza o executor de testes nativo do Node.js.
 
-- Node.js;
-- NestJS;
-- APIs REST;
-- Autenticação;
-- Controle de usuários e permissões.
+- 20 testes unitarios do middleware de seguranca.
+- 10 testes de integracao com conexoes Socket.IO reais.
 
-### Banco de dados
+Os testes de integracao utilizam um servidor isolado
+com handlers de teste, sem consumir APIs externas.
 
-- PostgreSQL;
-- Modelagem de usuários;
-- Reuniões;
-- Mensagens;
-- Histórico.
+```bash
+npm test
+```
 
-### Tempo real
+## Executar localmente
 
-- WebSockets;
-- Presença de usuários;
-- Chat em tempo real;
-- Redis;
-- WebRTC;
-- Áudio e vídeo em tempo real.
+Requisitos:
 
-### Inteligência Artificial
+- Node.js 26, versao utilizada na integracao continua.
+- npm.
+- Projeto Supabase configurado.
+- Credenciais dos servicos externos para recursos de IA.
 
-- Integração com LLMs;
-- Resumo de reuniões;
-- Identificação de tópicos;
-- Geração de tarefas e próximos passos.
+```bash
+git clone https://github.com/dinhomendonca-spa/connect-ai.git
 
-### Infraestrutura
+cd connect-ai
 
-- Docker;
-- Testes;
-- Segurança;
-- Logs;
-- Deploy em nuvem.
+git switch fix/connectai-quality
 
----
+npm ci
+```
 
-## 📁 Estrutura atual
+Configure um arquivo .env.local com as variaveis
+necessarias ao ambiente.
 
-```text
-src/
-├── app/
-│   ├── cadastro/
-│   │   └── page.tsx
-│   └── page.tsx
-│
-└── components/
-    ├── FormField.tsx
-    ├── LoginForm.tsx
-    └── RegisterForm.tsx
+```env
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+GROQ_API_KEY=
+ASSEMBLYAI_API_KEY=
+```
+
+```bash
+npm run dev
+```
+
+## Verificacoes de qualidade
+
+```bash
+npx eslint . --max-warnings 0
+npx next typegen
+npx tsc --noEmit
+node --check server.mjs
+npm audit --audit-level=low
+npm test
+npm run build
+```
+
+A build utiliza Webpack para contornar uma incompatibilidade
+de compilacao entre Turbopack e FFmpeg WebAssembly.
+
+## Limites e pendencias
+
+- Auditoria das politicas RLS do Supabase pendente.
+- Autorizacao persistente de acesso as reunioes pendente.
+- Testes ponta a ponta de autenticacao pendentes.
+- Validacao audiovisual entre redes distintas pendente.
+- Infraestrutura TURN dedicada nao configurada.
+- Exportacao FFmpeg ainda requer validacao funcional.
+- Rate limiting mantido em memoria por conexao.
+- Estado das salas mantido em memoria no servidor.
+- Integracoes de IA dependem de credenciais e disponibilidade
+  dos respectivos provedores.
+
+O projeto nao deve ser considerado integralmente
+validado para producao.
+
+## Demonstracao
+
+Uma demonstracao independente dos servicos externos
+sera disponibilizada para avaliacao do projeto.
+
+## Autor
+
+**Jadson Freire de Mendonca**
+
+Bacharel em Sistemas de Informacao e desenvolvedor de
+aplicacoes web full-stack.
+
+- [GitHub](https://github.com/dinhomendonca-spa)
+- [LinkedIn](https://www.linkedin.com/in/jadson-mendonca/)
+- [Portfolio](https://portfolio-profissional-gold.vercel.app/)
