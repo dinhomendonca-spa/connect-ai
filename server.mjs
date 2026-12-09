@@ -1,3 +1,4 @@
+import { registerSocketSecurity } from "./lib/socket-security.mjs";
 import { createServer } from "node:http";
 import next from "next";
 import { Server } from "socket.io";
@@ -228,6 +229,37 @@ function sendJson(
 
   res.end(
     JSON.stringify(payload)
+  );
+}
+
+function isValidRoomId(roomId) {
+  return (
+    typeof roomId === "string" &&
+    /^[a-zA-Z0-9_-]{1,128}$/.test(roomId)
+  );
+}
+
+function canSignalParticipant(socket, targetId) {
+  if (
+    typeof targetId !== "string" ||
+    targetId.length > 128 ||
+    targetId === socket.id
+  ) {
+    return false;
+  }
+
+  const roomName = socket.data.roomName;
+
+  if (!roomName || !socket.rooms.has(roomName)) {
+    return false;
+  }
+
+  const target = io.sockets.sockets.get(targetId);
+
+  return Boolean(
+    target &&
+    target.data.roomName === roomName &&
+    target.rooms.has(roomName)
   );
 }
 
@@ -1377,7 +1409,9 @@ const httpServer = createServer(
 // SOCKET.IO
 // ==================================================
 
-const io = new Server(httpServer);
+const io = new Server(httpServer, {
+  maxHttpBufferSize: 256 * 1024,
+});
 
 io.use(
   async (socket, next) => {
@@ -1423,6 +1457,16 @@ io.use(
 );
 
 io.on("connection", (socket) => {
+  registerSocketSecurity(socket, {
+    isValidRoomId,
+    canSignalParticipant,
+  });
+
+  socket.on("error", () => {
+    // Invalid packets are rejected without logging
+    // private payloads or interrupting the process.
+  });
+
   console.log(
     "✅ Socket conectado:",
     socket.id
@@ -1450,7 +1494,24 @@ io.on("connection", (socket) => {
       participantSessionId,
       mediaStatus,
     }) => {
-      if (!roomId) {
+      if (!socket.data.authUserId) {
+        socket.emit("room-access-denied", {
+          reason: "AUTH_REQUIRED",
+        });
+        return;
+      }
+
+      if (!isValidRoomId(roomId)) {
+        socket.emit("room-access-denied", {
+          reason: "INVALID_ROOM_ID",
+        });
+        return;
+      }
+
+      if (socket.data.roomName) {
+        socket.emit("room-access-denied", {
+          reason: "ALREADY_JOINED",
+        });
         return;
       }
 
@@ -1494,10 +1555,10 @@ io.on("connection", (socket) => {
           roomName
         )
       ) {
-        roomHostSessions.set(
-          roomName,
-          normalizedSessionId
-        );
+        roomHostSessions.set(roomName, {
+          userId: socket.data.authUserId,
+          sessionId: normalizedSessionId,
+        });
 
         roomStartedAt.set(
           roomName,
@@ -1505,10 +1566,14 @@ io.on("connection", (socket) => {
         );
       }
 
-      const isHost =
-        roomHostSessions.get(
-          roomName
-        ) === normalizedSessionId;
+      const hostSession = roomHostSessions.get(roomName);
+
+      const isHost = Boolean(
+        hostSession &&
+        socket.data.authUserId &&
+        hostSession.userId === socket.data.authUserId &&
+        hostSession.sessionId === normalizedSessionId
+      );
 
       socket.data.roomName = roomName;
       socket.data.roomId = roomId;
@@ -1885,9 +1950,7 @@ io.on("connection", (socket) => {
 
       roomReports.delete(roomName);
 
-      console.log(
-        `📝 ${participantName}: ${text}`
-      );
+      // Transcript content must not be written to logs.
 
       io.to(roomName).emit(
         "transcript-entry",
@@ -2070,7 +2133,7 @@ io.on("connection", (socket) => {
       targetId,
       offer,
     }) => {
-      if (!targetId || !offer) {
+      if (!canSignalParticipant(socket, targetId) || !offer) {
         return;
       }
 
@@ -2099,10 +2162,7 @@ io.on("connection", (socket) => {
       targetId,
       answer,
     }) => {
-      if (
-        !targetId ||
-        !answer
-      ) {
+      if (!canSignalParticipant(socket, targetId) || !answer) {
         return;
       }
 
@@ -2131,10 +2191,7 @@ io.on("connection", (socket) => {
       targetId,
       candidate,
     }) => {
-      if (
-        !targetId ||
-        !candidate
-      ) {
+      if (!canSignalParticipant(socket, targetId) || !candidate) {
         return;
       }
 
