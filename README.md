@@ -173,7 +173,7 @@ de compilacao entre Turbopack e FFmpeg WebAssembly.
 
 ## Limites e pendencias
 
-- Auditoria das politicas RLS do Supabase pendente.
+- Auditoria estrutural RLS realizada; testes de isolamento entre usuarios pendentes.
 - Autorizacao persistente de acesso as reunioes pendente.
 - Testes ponta a ponta de autenticacao pendentes.
 - Validacao audiovisual entre redes distintas pendente.
@@ -202,3 +202,28 @@ aplicacoes web full-stack.
 - [GitHub](https://github.com/dinhomendonca-spa)
 - [LinkedIn](https://www.linkedin.com/in/jadson-mendonca/)
 - [Portfolio](https://portfolio-profissional-gold.vercel.app/)
+
+
+## Auditoria PostgreSQL e Supabase
+
+- 6 tabelas auditadas.
+- 6 tabelas com Row Level Security habilitado.
+- 36 verificacoes de privilegios efetivos aprovadas.
+- Privilegios TRUNCATE, REFERENCES e TRIGGER removidos
+  dos papeis anon e authenticated.
+- Correcao aplicada no banco e registrada em migration SQL.
+- Script de verificacao reproduzivel em tests/sql/privileges.sql.
+
+A migration pressupoe a existencia do schema original.
+O teste SQL deve ser executado em um banco configurado.
+
+### Pendencias de seguranca
+
+- Privacidade dos emails nos perfis.
+- Restricao de alteracoes nas conexoes sociais.
+- Integridade hierarquica das pastas.
+- Testes de isolamento entre usuarios.
+- Autorizacao persistente das salas de reuniao.
+
+As verificacoes SQL sao independentes dos 30 testes
+automatizados Node.js e ainda nao integram o GitHub Actions.
