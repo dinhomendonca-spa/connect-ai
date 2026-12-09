@@ -1,0 +1,58 @@
+name: ConnectAI CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Code Quality and Security
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder-ci-key
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-ci-key
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: ESLint
+        run: npx eslint . --max-warnings 0
+
+      - name: Generate Next.js types
+        run: npx next typegen
+
+      - name: TypeScript
+        run: npx tsc --noEmit
+
+      - name: Server syntax
+        run: node --check server.mjs
+
+      - name: Security audit
+        run: npm audit --audit-level=low
+
+      - name: Production dependencies audit
+        run: npm audit --omit=dev --audit-level=low
+
+      - name: Automated tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build

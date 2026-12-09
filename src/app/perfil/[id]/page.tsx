@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import Link from "next/link";
 
 import {
@@ -392,7 +394,7 @@ export default function PublicProfilePage() {
               <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[#08090f] bg-gradient-to-br from-pink-500/20 to-violet-500/10 text-2xl font-bold text-pink-100 sm:h-28 sm:w-28">
 
                 {profile.avatar_url ? (
-                  <img
+                  <Image unoptimized width={320} height={320}
                     src={
                       profile.avatar_url
                     }

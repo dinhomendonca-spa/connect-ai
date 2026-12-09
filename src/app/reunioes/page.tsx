@@ -162,7 +162,11 @@ export default function ReunioesPage() {
     );
 
   useEffect(() => {
-    void loadMeetings();
+    const timer = window.setTimeout(() => {
+      void loadMeetings();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [loadMeetings]);
 
   return (

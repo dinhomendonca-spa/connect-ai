@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import {
   ChangeEvent,
   FormEvent,
@@ -939,7 +941,7 @@ export default function PerfilPage() {
                 >
 
                   {displayedAvatar ? (
-                    <img
+                    <Image unoptimized width={320} height={320}
                       src={
                         displayedAvatar
                       }

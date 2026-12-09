@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import {
   useEffect,
   useMemo,
@@ -226,7 +228,7 @@ export default function DashboardHeader() {
         <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.04] p-2.5 backdrop-blur-xl sm:p-3">
           <div className="relative h-12 w-12 shrink-0">
             {currentUser.avatarUrl ? (
-              <img
+              <Image unoptimized width={320} height={320}
                 src={
                   currentUser.avatarUrl
                 }

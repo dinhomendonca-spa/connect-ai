@@ -139,6 +139,7 @@ export default function LoginForm() {
   );
 
   useEffect(() => {
+    const timer = window.setTimeout(() => {
     const params =
       new URLSearchParams(
         window.location.search
@@ -184,6 +185,9 @@ export default function LoginForm() {
         )}`
       );
     }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, []);
 
   async function handleSubmit(

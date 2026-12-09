@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import Link from "next/link";
 
 import {
@@ -554,7 +556,11 @@ export default function SocialPage() {
     );
 
   useEffect(() => {
-    void loadSocial();
+    const timer = window.setTimeout(() => {
+      void loadSocial();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [
     loadSocial,
   ]);
@@ -2105,7 +2111,7 @@ export default function SocialPage() {
                         <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-amber-400/20 bg-amber-500/10 text-xs font-bold text-amber-100">
 
                           {profile.avatar_url ? (
-                            <img
+                            <Image unoptimized width={320} height={320}
                               src={
                                 profile.avatar_url
                               }
@@ -2427,7 +2433,7 @@ export default function SocialPage() {
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-pink-500/10 text-[10px] font-bold text-pink-100">
 
                           {profile.avatar_url ? (
-                            <img
+                            <Image unoptimized width={320} height={320}
                               src={
                                 profile.avatar_url
                               }
@@ -2579,7 +2585,7 @@ export default function SocialPage() {
                             <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-pink-500/10 text-xs font-bold text-pink-100">
 
                               {author.avatar_url ? (
-                                <img
+                                <Image unoptimized width={320} height={320}
                                   src={
                                     author.avatar_url
                                   }
@@ -2792,7 +2798,7 @@ export default function SocialPage() {
                         <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-pink-500/10 text-xs font-bold text-pink-200">
 
                           {profile.avatar_url ? (
-                            <img
+                            <Image unoptimized width={320} height={320}
                               src={
                                 profile.avatar_url
                               }
@@ -2998,7 +3004,7 @@ export default function SocialPage() {
                     <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-pink-500/10 text-xs font-bold text-pink-200">
 
                       {friend.avatar_url ? (
-                        <img
+                        <Image unoptimized width={320} height={320}
                           src={
                             friend.avatar_url
                           }
