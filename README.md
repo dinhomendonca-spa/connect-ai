@@ -8,6 +8,22 @@ O **ConnectAI** está sendo desenvolvido como um projeto de estudo e portfólio,
 
 A proposta é construir uma plataforma onde usuários possam criar contas, participar de salas, trocar mensagens em tempo real, realizar chamadas de vídeo e utilizar recursos de Inteligência Artificial.
 
+
+## Versão de desenvolvimento — evidências de qualidade
+
+> Esta `README` descreve a versão atual da branch `main`, que é anterior ao trabalho de qualidade detalhado abaixo. As evidências a seguir foram verificadas na branch [`fix/connectai-quality`](https://github.com/dinhomendonca-spa/connect-ai/tree/fix/connectai-quality) e **não** significam que os testes e o código dessa branch já estejam na `main`. Para ver o trabalho completo, consulte a branch [`fix/connectai-quality`](https://github.com/dinhomendonca-spa/connect-ai/tree/fix/connectai-quality).
+
+- 20 testes unitários aprovados;
+- 10 testes de integração Socket.IO aprovados, com conexões Socket.IO reais;
+- 30 testes automatizados no total;
+- 36 verificações SQL aprovadas, com 6 tabelas com Row Level Security (RLS) habilitado;
+- 0 vulnerabilidades npm na última execução (antes eram 19);
+- Comunicação em tempo real com WebRTC e Socket.IO, e recursos de IA com Groq e AssemblyAI;
+- Demonstração pública: https://connect-ai-demo.vercel.app/ — chamadas remotas entre usuários e IA real não estão disponíveis na demonstração.
+
+As verificações SQL são independentes dos 30 testes automatizados Node.js e ainda não integram o GitHub Actions.
+
+
 ---
 
 ## 🎯 Objetivo do projeto
