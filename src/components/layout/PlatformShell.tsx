@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ReactNode,
-  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -218,14 +217,25 @@ export default function PlatformShell({
 }: PlatformShellProps) {
   const pathname = usePathname();
 
-  const [
-    moreMenuOpen,
-    setMoreMenuOpen,
-  ] = useState(false);
+  const [menuPath, setMenuPath] =
+    useState<string | null>(null);
 
-  useEffect(() => {
-    setMoreMenuOpen(false);
-  }, [pathname]);
+  const moreMenuOpen = menuPath === pathname;
+
+  function setMoreMenuOpen(
+    action: boolean | ((current: boolean) => boolean)
+  ) {
+    setMenuPath((previous) => {
+      const current = previous === pathname;
+
+      const open =
+        typeof action === "function"
+          ? action(current)
+          : action;
+
+      return open ? pathname : null;
+    });
+  }
 
   const theme = useMemo(() => {
     const themeKey =

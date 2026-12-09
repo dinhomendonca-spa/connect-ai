@@ -2232,15 +2232,38 @@ export default function MeetingRoom({ roomId }: MeetingRoomProps) {
     }, 1800);
   }
 
+
+  const meetingCallbacksRef = useRef({
+    clearRemoteParticipant,
+    createPeerConnection,
+    forceCloseAssemblySocket,
+    startTranscription,
+    stopTranscription,
+  });
+
+  useEffect(() => {
+    meetingCallbacksRef.current = {
+      clearRemoteParticipant,
+      createPeerConnection,
+      forceCloseAssemblySocket,
+      startTranscription,
+      stopTranscription,
+    };
+  });
+
   useEffect(() => {
     let componentActive = true;
+    const transcriptionReasons =
+      transcriptionReasonsRef.current;
     const myParticipantName = getParticipantName();
     const participantSessionId = getOrCreateParticipantSessionId(roomId);
 
-    participantNameRef.current = myParticipantName;
-    setParticipantName(myParticipantName);
-
     async function startMeeting() {
+      if (!componentActive) return;
+
+      participantNameRef.current = myParticipantName;
+      setParticipantName(myParticipantName);
+
       try {
         setMediaError("");
 
@@ -2284,6 +2307,7 @@ export default function MeetingRoom({ roomId }: MeetingRoomProps) {
           isScreenSharing: false,
         };
       } catch (error) {
+        if (!componentActive) return;
         console.error("Erro ao acessar mídia:", error);
         setMediaError("Não foi possível acessar a câmera ou o microfone.");
         setIsMicOn(false);
@@ -2423,9 +2447,9 @@ export default function MeetingRoom({ roomId }: MeetingRoomProps) {
         setIsCaptionDemandActive(nextActive);
 
         if (nextActive) {
-          void startTranscription("captions");
+          void meetingCallbacksRef.current.startTranscription("captions");
         } else {
-          stopTranscription(false, "captions");
+          meetingCallbacksRef.current.stopTranscription(false, "captions");
         }
       });
 
@@ -2441,7 +2465,7 @@ export default function MeetingRoom({ roomId }: MeetingRoomProps) {
 
           for (const participant of participants) {
             upsertRemoteParticipant(participant);
-            const peerConnection = createPeerConnection(participant.participantId);
+            const peerConnection = meetingCallbacksRef.current.createPeerConnection(participant.participantId);
 
             try {
               const offer = await peerConnection.createOffer();
@@ -2588,7 +2612,7 @@ export default function MeetingRoom({ roomId }: MeetingRoomProps) {
             ];
           });
 
-          const peerConnection = createPeerConnection(senderId);
+          const peerConnection = meetingCallbacksRef.current.createPeerConnection(senderId);
 
           try {
             await peerConnection.setRemoteDescription(offer);
@@ -2675,7 +2699,7 @@ export default function MeetingRoom({ roomId }: MeetingRoomProps) {
           participantName: string;
         }) => {
           addNotification(`${leftName} saiu da reunião.`, "danger");
-          clearRemoteParticipant(participantId);
+          meetingCallbacksRef.current.clearRemoteParticipant(participantId);
         }
       );
 
@@ -2707,14 +2731,17 @@ export default function MeetingRoom({ roomId }: MeetingRoomProps) {
       );
     }
 
-    void startMeeting();
+    const startTimer = window.setTimeout(() => {
+      void startMeeting();
+    }, 0);
 
     return () => {
       componentActive = false;
+      window.clearTimeout(startTimer);
       assemblyShouldRunRef.current = false;
       assemblyStoppingRef.current = true;
       cleanupAssemblyAudio();
-      forceCloseAssemblySocket();
+      meetingCallbacksRef.current.forceCloseAssemblySocket();
 
       if (reportRequestTimerRef.current !== null) {
         window.clearTimeout(reportRequestTimerRef.current);
@@ -2731,7 +2758,7 @@ export default function MeetingRoom({ roomId }: MeetingRoomProps) {
         captionHideTimerRef.current = null;
       }
 
-      transcriptionReasonsRef.current.clear();
+      transcriptionReasons.clear();
       notificationTimeoutsRef.current.forEach((timeout) => clearTimeout(timeout));
       notificationTimeoutsRef.current = [];
 

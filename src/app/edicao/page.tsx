@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { FFmpeg } from "@ffmpeg/ffmpeg";
 import { fetchFile, toBlobURL } from "@ffmpeg/util";
@@ -690,23 +692,28 @@ export default function EdicaoPage() {
       duration <= 0 ||
       timelineSegments.length === 0
     ) {
-      setThumbnails({});
-      return;
+      const timer = window.setTimeout(() => {
+        setThumbnails({});
+      }, 0);
+
+      return () => window.clearTimeout(timer);
     }
 
     const mediaUrl = media.url;
     let cancelled = false;
     const activeIds = new Set(timelineSegments.map((segment) => segment.id));
 
-    setThumbnails((current) => {
-      const next: Record<string, string> = {};
-      for (const [id, image] of Object.entries(current)) {
-        if (activeIds.has(id)) next[id] = image;
-      }
-      return next;
-    });
-
     const timeout = window.setTimeout(() => {
+      setThumbnails((current) => {
+        const next: Record<string, string> = {};
+
+        for (const [id, image] of Object.entries(current)) {
+          if (activeIds.has(id)) next[id] = image;
+        }
+
+        return next;
+      });
+
       async function generateThumbnails() {
         const previewVideo = document.createElement("video");
         previewVideo.preload = "auto";
@@ -1427,7 +1434,7 @@ export default function EdicaoPage() {
     if (exitCode !== 0) throw new Error("PRECISE_EXPORT_FAILED");
   }
 
-  async function exportVideo() {
+  async function exportVideo(exportTimestamp: number) {
     if (
       !media ||
       media.kind !== "video" ||
@@ -1497,7 +1504,7 @@ export default function EdicaoPage() {
       const blob = new Blob([arrayBuffer], { type: "video/mp4" });
       const url = URL.createObjectURL(blob);
       const modeName = exportMode === "fast" ? "rapido" : "preciso";
-      const fileName = `ConnectAI-${modeName}-${Date.now()}.mp4`;
+      const fileName = `ConnectAI-${modeName}-${exportTimestamp}.mp4`;
 
       exportUrlRef.current = url;
       setExportedUrl(url);
@@ -1949,7 +1956,7 @@ export default function EdicaoPage() {
                       >
                         {media.kind === "video" ? (
                           thumbnails[segment.id] ? (
-                            <img
+                            <Image unoptimized width={320} height={320}
                               src={thumbnails[segment.id]}
                               alt={`Miniatura da fatia ${index + 1}`}
                               className={[
@@ -2182,7 +2189,7 @@ export default function EdicaoPage() {
 
                 <button
                   type="button"
-                  onClick={() => void exportVideo()}
+                  onClick={() => void exportVideo(Date.now())}
                   disabled={isExporting || finalDuration <= TIME_EPSILON}
                   className={[
                     "mt-4 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl border px-4 text-sm font-bold shadow-[0_12px_35px_rgba(34,211,238,0.08)] transition disabled:cursor-not-allowed disabled:opacity-50",

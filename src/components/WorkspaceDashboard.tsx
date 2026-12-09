@@ -342,7 +342,11 @@ export default function WorkspaceDashboard() {
     );
 
   useEffect(() => {
-    void loadWorkspace();
+    const timer = window.setTimeout(() => {
+      void loadWorkspace();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [
     loadWorkspace,
   ]);
