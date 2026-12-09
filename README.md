@@ -227,3 +227,29 @@ O teste SQL deve ser executado em um banco configurado.
 
 As verificacoes SQL sao independentes dos 30 testes
 automatizados Node.js e ainda nao integram o GitHub Actions.
+
+
+## Demonstracao publica funcional
+
+- ConnectAI Meet: https://connect-ai-demo.vercel.app/
+- ConnectAI Studio: https://connect-ai-demo.vercel.app/demo/studio/
+
+A demonstracao foi publicada na Vercel como aplicacao
+estatica independente do backend original.
+
+### Validacao manual em producao
+
+- Acesso anonimo sem cadastro.
+- Compartilhamento de tela.
+- Gravacao local e download WebM.
+- Importacao e edicao de video no Studio.
+- Exportacao MP4.
+
+### Limitacoes da demonstracao
+
+- Camera e microfone ainda nao validados.
+- Participantes, chat, transcricao e IA simulados.
+- Sem chamadas remotas entre usuarios.
+- Sem dependencia do banco de dados original.
+- Processamento audiovisual no navegador.
+
